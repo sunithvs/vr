@@ -30,7 +30,10 @@ export class Hud {
       new THREE.MeshBasicMaterial({
         map: this.texture,
         transparent: true,
-        depthTest: false,
+        // Depth-tested on purpose. The panel sits 0.85 m out and your hands
+        // pass in front of it constantly; without this the readout draws
+        // straight through the glove and the hand looks transparent.
+        depthTest: true,
         depthWrite: false,
         opacity: 0.8,
         toneMapped: false,

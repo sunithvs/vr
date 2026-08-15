@@ -286,11 +286,26 @@ authored or shipped.
 
 **Retargeting.** The model is rigged, but to nobody's convention but its own: 69
 bones named things like `index_02.R_018`, half of them IK controls, and a right
-hand only. So rotations are *derived*, not copied. For each bone we build an
-orthonormal frame from the direction to its child joint plus a reference up, do
-the same in the bind pose, and store the difference once. At runtime, live frame
-× stored correction is the bone's world rotation. It needs no knowledge of
-either skeleton's axis convention, and it survives swapping the model.
+hand only. So rotations are *derived*, not copied.
+
+The wrist gets a constructed frame — direction to the middle knuckle plus the
+palm normal for roll — matched against the same frame in the bind pose. It is
+the only bone whose roll is genuinely observable, because the palm is a plane.
+
+Every finger bone is driven by a **shortest-arc** rotation instead: take the
+direction it points in the bind pose, carry it through whatever rotation its
+parents have already undergone, and rotate that onto the direction the live
+joints demand. Shortest arc is the whole point — it is the unique rotation with
+no twist about the bone's own axis, so nothing invents a roll, and each finger
+inherits the wrist's.
+
+An earlier version built a frame per bone from a propagated up vector. It passed
+every test where the input came from the model itself, and was visibly wrong on
+a real hand: any synthesised up is exact only while the live pose matches the
+model's, and once the wearer's proportions differ — this rig's metacarpals are
+all stacked on one palm point, so they differ a lot — the invented roll drifts
+per bone and the fingers splay and cross. Fingers have no independent roll to
+solve for, so solving for one could only add error.
 
 Only rotations are retargeted. Bone lengths stay the model's own — driving
 positions too would stretch the mesh to the proportions of whoever is wearing
@@ -316,6 +331,13 @@ produced visibly broken hands first:
   to a tip gave 2.07 against a true 1.35, rendering the hand a fifth too small.
   Tips are ignored on the model side and synthesised by extending the last
   phalanx.
+- **Driving 20 bones is not enough.** The rig has 69, of which 22 carry skin
+  weight — and two of those are not WebXR joints: `hand.R_02`, the palm, which
+  carries more weight than any other bone in the mesh, and `thumb_base.R_03`.
+  Left on their node transforms they sat 12 mm and 25 mm from where the mesh
+  expected them, permanently deforming the palm and swelling the thumb however
+  well the driven bones were retargeted. The whole skeleton is now reset to its
+  bind pose at load, and only the driven bones are overwritten per frame.
 - **The four `_base` bones are zero-length** and share one palm point, so index
   and pinky metacarpals return identical positions and a palm normal taken
   across them is exactly zero. It is taken across the proximal phalanges.
@@ -324,9 +346,10 @@ produced visibly broken hands first:
 - The thumb has a bone spare — WebXR gives it no intermediate phalanx — so its
   chain shifts up one and `thumb_base` is left at rest.
 
-Verification: fed the bind pose back in, every driven bone lands within a single
-*shared* rotation of its bind matrix — identical across all 20, so it is one
-rigid transform and not per-bone twist.
+Verification: after load, all 68 bound bones sit on their bind matrices to
+within 0 mm and 0.004°. Fed the bind pose back in as live joints, every driven
+bone lands within a single *shared* rotation of its bind matrix — identical
+across all 20, so it is one rigid transform and not per-bone twist.
 
 **Handedness.** The left hand is the right one inside a group scaled -1 in X. A
 reflection is not a rotation, so quaternion maths in world space would be quietly
