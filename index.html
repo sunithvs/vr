@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Web-Slinger — WebXR</title>
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="flat-hud" hidden></div>
+
+<div id="overlay">
+  <div class="card">
+    <h1>Web<span>Slinger</span></h1>
+    <p class="tag">Web-swinging, first person, hands only. No suit, no buildings — just the swing.</p>
+
+    <div class="buttons">
+      <button id="btn-xr" disabled>Checking headset…</button>
+      <button id="btn-flat" class="ghost">Desktop mode</button>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>Vision Pro</h2>
+        <ul>
+          <li><b>Look</b> at a glowing anchor — a ring marks the lock, and a line
+            from each hand shows exactly where the web will go.</li>
+          <li><b>Pinch and hold</b> to fire a web. <b>Open your hand</b> to let
+            go — do it at the top of the arc to go far.</li>
+          <li><b>Pull your hand down and back</b> to haul in the rope. A full arm
+            pull takes in about four metres and throws you upward.</li>
+          <li>Pinch <b>both hands</b> for a two-point swing — tighter, faster, harder.</li>
+          <li>The rope also reels in slowly on its own. Long swings build speed.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Desktop (for tuning)</h2>
+        <ul>
+          <li><b>Click</b> to capture the mouse, then look with it.</li>
+          <li><b>Hold left mouse</b> right-hand web &nbsp;·&nbsp; <b>right mouse</b> left-hand web.</li>
+          <li><b>Hold E</b> to haul in the rope — stands in for pulling your arm.</li>
+          <li><b>Space</b> jump &nbsp;·&nbsp; <b>R</b> respawn &nbsp;·&nbsp; <b>Esc</b> pause.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="hint">
+      Tune without rebuilding — append to the URL:
+      <code>?gravity=28&amp;pump=13&amp;reel=4.5&amp;maxrope=90&amp;vigstrength=0.4</code>
+    </p>
+
+    <p class="note" id="note"></p>
+
+    <p class="credit">
+      Hand model:
+      <a href="https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e" target="_blank" rel="noopener">Rigged hand</a>
+      by <a href="https://sketchfab.com/elenaferfor" target="_blank" rel="noopener">Elena FF</a>,
+      licensed <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC-BY-SA-4.0</a>.
+      Glove texturing is procedural.
+    </p>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
